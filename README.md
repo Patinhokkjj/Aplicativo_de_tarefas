@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" alt="Tarefas - Organize seu dia" width="360"></p>
+
 # Minhas Tarefas
 
 Aplicativo de lista de tarefas (To-Do) feito com HTML, CSS e JavaScript puros, sem dependências. Foi pensado para celular, mas funciona em qualquer navegador.
