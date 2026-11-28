@@ -45,6 +45,72 @@ const opts = (o, sel) =>
     .join("");
 const catOpts = () => CATS.map((c) => `<option>${c}</option>`).join("");
 
+/* ===== Notificações nativas (Capacitor Local Notifications) ===== */
+const LN =
+  window.Capacitor &&
+  window.Capacitor.isNativePlatform &&
+  window.Capacitor.isNativePlatform()
+    ? window.Capacitor.Plugins.LocalNotifications
+    : null;
+const CH = "tarefas";
+// o plugin exige um id numérico (inteiro de 32 bits): gera um a partir do id da tarefa
+const nid = (id) => {
+  let h = 0;
+  for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return Math.abs(h) % 2147483647 || 1;
+};
+let syncTimer,
+  syncChain = Promise.resolve();
+
+// agenda tudo de novo (com pequeno atraso para juntar várias alterações seguidas)
+function syncNotifs() {
+  if (!LN) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    syncChain = syncChain.then(doSync).catch(() => {});
+  }, 300);
+}
+async function doSync() {
+  const pend = await LN.getPending();
+  if (pend.notifications.length)
+    await LN.cancel({
+      notifications: pend.notifications.map((n) => ({ id: n.id })),
+    });
+  if (!notifyOn) return;
+  const now = Date.now();
+  const list = tasks
+    .filter((t) => !t.done && t.due && new Date(t.due) > now)
+    .map((t) => ({
+      id: nid(t.id),
+      title: "Lembrete de tarefa",
+      body: t.title,
+      channelId: CH,
+      schedule: { at: new Date(t.due), allowWhileIdle: true },
+    }));
+  if (list.length) await LN.schedule({ notifications: list });
+}
+async function setupNative() {
+  try {
+    await LN.createChannel({
+      id: CH,
+      name: "Lembretes de tarefas",
+      importance: 5,
+      vibration: true,
+      visibility: 1,
+    });
+  } catch (e) {}
+}
+// Android 12+: avisos no horário exato dependem de "Alarmes e lembretes"
+async function ensureExact() {
+  try {
+    const r = await LN.checkExactNotificationSetting();
+    if (r.exact_alarm !== "granted") {
+      toast("Permita 'Alarmes e lembretes' para avisos na hora certa");
+      await LN.changeExactNotificationSetting();
+    }
+  } catch (e) {}
+}
+
 function load() {
   try {
     tasks = JSON.parse(localStorage.getItem(KEY) || "[]");
@@ -66,6 +132,7 @@ function save() {
     localStorage.setItem(MK, JSON.stringify(meta));
     localStorage.setItem(KEY + ".n", notifyOn ? "1" : "0");
   } catch (e) {}
+  syncNotifs();
 }
 
 function toast(msg, acts = [], ms = 5000) {
@@ -246,6 +313,7 @@ function drawSubs() {
 
 function sysNotify(t) {
   return (async () => {
+    if (LN) return; // no app nativo, o plugin já dispara a notificação
     try {
       if (
         !notifyOn ||
@@ -456,7 +524,11 @@ $("bell").onclick = async () => {
   }
   let p = "denied";
   try {
-    if ("Notification" in window)
+    if (LN) {
+      const r = await LN.requestPermissions();
+      p = r.display;
+      if (p === "granted") await ensureExact();
+    } else if ("Notification" in window)
       p =
         Notification.permission === "granted"
           ? "granted"
@@ -631,6 +703,7 @@ $("date").textContent = new Date().toLocaleDateString("pt-BR", {
 });
 setDefaultDue();
 load();
+if (LN) setupNative().then(syncNotifs);
 applyTheme();
 render();
 check();
