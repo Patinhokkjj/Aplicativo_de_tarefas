@@ -85,3 +85,12 @@ Para lembretes com o app fechado, instale também `@capacitor/local-notification
 
 - A reordenação por arrastar usa eventos de ponteiro e foi escrita para toque e mouse. Teste no seu aparelho.
 - O tema respeita a preferência de "reduzir movimento" do sistema, desligando as animações.
+
+## 👤 Autor
+
+**Iarlley**
+/ GitHub: @Patinhokkjj(https://github.com/Patinhokkjj)
+
+---
+
+📚 Projeto desenvolvido para fins acadêmicos.
