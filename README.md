@@ -93,4 +93,4 @@ Para lembretes com o app fechado, instale também `@capacitor/local-notification
 
 ---
 
-📚 Projeto desenvolvido para fins acadêmicos.
+📚 Projeto desenvolvido para fins pessoais.
