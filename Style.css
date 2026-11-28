@@ -62,6 +62,16 @@ header {
   margin: 8px 0 12px;
   position: relative;
 }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 56px;
+}
+.brand img {
+  flex: none;
+  border-radius: 10px;
+}
 .bulb {
   position: absolute;
   top: -6px;
