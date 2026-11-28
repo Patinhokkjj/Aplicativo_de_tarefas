@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Minhas Tarefas</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="toast"></div>
+    <div class="app">
+      <header>
+        <h1>Tarefas</h1>
+        <div class="sub" id="date"></div>
+        <button
+          class="bulb"
+          id="bulb"
+          aria-label="Alternar tema claro e escuro"
+          title="Alternar tema"
+        >
+          <svg viewBox="0 0 48 72" width="40" height="60" aria-hidden="true">
+            <g class="rays">
+              <path d="M24 2v6M6 14l5 4M42 14l-5 4M2 32h6M40 32h6" />
+            </g>
+            <path
+              class="glass"
+              d="M24 10c-9 0-16 7-16 16 0 6 3 10 6 13 2 2 3 4 3 7h14c0-3 1-5 3-7 3-3 6-7 6-13 0-9-7-16-16-16z"
+            />
+            <path class="fil" d="M20 45L22 35L24 40L26 35L28 45" />
+            <rect class="base" x="17" y="47" width="14" height="4" rx="1.5" />
+            <rect class="base" x="19" y="52" width="10" height="4" rx="1.5" />
+            <g class="pg">
+              <path class="cord" d="M24 56v9" />
+              <circle class="bead" cx="24" cy="68" r="2.8" />
+            </g>
+          </svg>
+        </button>
+        <div class="tools">
+          <button class="ib" id="bBackup">Backup</button>
+          <button class="ib" id="bell">Ativar avisos</button>
+        </div>
+      </header>
+
+      <div class="form">
+        <input
+          id="title"
+          placeholder="Nova tarefa…"
+          maxlength="120"
+          autocomplete="off"
+        />
+        <div class="row">
+          <input id="due" type="datetime-local" aria-label="Lembrete" /><select
+            id="prio"
+            aria-label="Prioridade"
+          ></select>
+        </div>
+        <div class="row">
+          <select id="cat" aria-label="Categoria"></select
+          ><select id="rep" aria-label="Repetição"></select>
+        </div>
+        <button class="add" id="addBtn">Adicionar tarefa</button>
+      </div>
+
+      <div class="filters">
+        <input id="q" type="search" placeholder="Buscar…" /><select
+          id="fcat"
+          aria-label="Filtrar categoria"
+        ></select>
+      </div>
+      <div class="tabs" id="tabs">
+        <button data-f="all" class="act">Todas</button
+        ><button data-f="done">Concluídas</button>
+      </div>
+      <ul id="list"></ul>
+      <div class="foot">
+        <span id="count"></span><button id="clear">Limpar concluídas</button>
+      </div>
+    </div>
+
+    <div class="ov" id="ov" hidden>
+      <div class="sheet">
+        <h2>Editar tarefa</h2>
+        <input id="eTitle" maxlength="120" placeholder="Título" />
+        <div class="row">
+          <input id="eDue" type="datetime-local" /><select id="ePrio"></select>
+        </div>
+        <div class="row">
+          <select id="eCat"></select
+          ><select id="eRep"></select>
+        </div>
+        <textarea id="eNotes" placeholder="Notas"></textarea>
+        <div class="lbl">Subtarefas</div>
+        <div id="eSubs"></div>
+        <div class="row2">
+          <input
+            id="eSubIn"
+            placeholder="Nova subtarefa"
+            maxlength="80"
+          /><button class="ib" id="eSubAdd">Adicionar</button>
+        </div>
+        <div class="lbl">Adiar lembrete</div>
+        <div class="chips">
+          <button class="ib" data-sn="10">10 min</button
+          ><button class="ib" data-sn="60">1 hora</button
+          ><button class="ib" data-sn="day">Amanhã</button>
+        </div>
+        <div class="row">
+          <button class="ib" id="eCancel">Cancelar</button
+          ><button class="add" id="eSave">Salvar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ov" id="cov" hidden style="align-items: center; padding: 16px">
+      <div class="sheet" style="border-radius: 20px">
+        <h2>Concluir tarefa?</h2>
+        <div id="cTxt" style="word-break: break-word"></div>
+        <div class="sub">Ela sairá da lista e irá para as concluídas.</div>
+        <div class="row">
+          <button class="ib" id="cNo">Cancelar</button
+          ><button class="add" id="cYes">Concluir</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ov" id="bov" hidden>
+      <div class="sheet">
+        <h2>Backup</h2>
+        <div class="tabs" id="bTabs" style="margin: 4px 0">
+          <button data-v="copy" class="act">Copiar</button
+          ><button data-v="imp">Importar</button>
+        </div>
+        <div id="vCopy" style="display: grid; gap: 8px">
+          <div class="sub">
+            Copie o texto abaixo e guarde em um lugar seguro.
+          </div>
+          <textarea id="bTxt" readonly style="min-height: 160px"></textarea>
+          <button class="add" id="bCopy">Copiar backup</button>
+        </div>
+        <div id="vImp" style="display: none; gap: 8px">
+          <div class="sub">
+            Cole um backup abaixo. Isso substitui as tarefas atuais.
+          </div>
+          <textarea
+            id="bIn"
+            placeholder="Cole o backup aqui"
+            style="min-height: 160px"
+          ></textarea>
+          <button class="add" id="bImp">Importar backup</button>
+        </div>
+        <button class="ib" id="bClose">Fechar</button>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
